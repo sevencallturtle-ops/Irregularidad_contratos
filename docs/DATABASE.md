@@ -203,3 +203,14 @@ Entre las muestras con cero bloques leídos, la consulta combinada registró un 
 ### Comparación de señales repetidas
 
 El modo manual `medir-riesgos` compara las consultas del PR #203. La variante anterior agrega los IDs de modificaciones generales durante la agrupación. La variante acotada selecciona primero los 20 contratos destacados y luego reúne sus IDs de evidencia. Las ejecuciones A, B, B, A comparten una transacción de solo lectura con cinco segundos de límite por sentencia. La anotación registra tiempos y bloques de PostgreSQL.
+
+La corrida del 16 de diciembre de 2026 sobre `0c6d0df` midió estas cuatro muestras en Neon, con la sincronización omitida. [Corrida y anotación](https://github.com/sevencallturtle-ops/Irregularidad_contratos/actions/runs/49830269153)
+
+| Variante y orden | Ejecución (ms) | Accesos a bloques en caché | Bloques leídos | Bloques temporales escritos |
+| --- | ---: | ---: | ---: | ---: |
+| Anterior, primera | 12,081 | 256 | 23 | 0 |
+| Acotada, primera | 0,231 | 39 | 0 | 0 |
+| Acotada, segunda | 0,239 | 39 | 0 | 0 |
+| Anterior, segunda | 0,311 | 273 | 0 | 0 |
+
+La primera muestra de la variante anterior fue la única lectura en frío (23 bloques leídos), así que su tiempo no es comparable. Entre las muestras con caché caliente, la variante acotada tardó entre 0,231 y 0,239 ms frente a 0,311 ms y usó 39 accesos a bloques frente a 273 (unas 7 veces menos). Se conserva la consulta acotada del PR #203 y no se requiere cambio de código. Con una sola muestra caliente de la variante anterior y diferencias de décimas de milisegundo, la ventaja de tiempo es indicativa; la de bloques es clara. Las métricas corresponden a la ejecución de PostgreSQL, sin red ni renderizado.

@@ -1510,3 +1510,10 @@
 - **Estado.** La prueba 	ests/unit/measure-coverage-query.test.ts y esta documentación ya están en main (commit 6ae8620, árbol limpio al iniciar esta revisión).
 - **Validación real (Node v24.18.0; `.nvmrc` pide 22.23.5).** `npm run test`: 26 archivos, 92 pruebas pasan. `npm run lint`, `npm run typecheck` y `npm run build` terminan sin errores. El usuario trabaja con Node 24 y aceptó esa validación local; el proyecto declara `22.x` (`engines`) y CI usa `.nvmrc`, por lo que Node 22 se verifica en CI.
 - **Pendiente.** Una sesión con permisos de administrador debe lanzar `medir-riesgos` en `main` (Actions > Sincronización del piloto SECOP II > Run workflow), registrar la corrida y las cuatro muestras en `docs/DATABASE.md` separando caché fría de caliente, y tocar código solo si la variante acotada no mejora a la anterior.
+
+### Medición real de señales repetidas en Neon
+
+- **Punto de partida.** `main` en `0c6d0df`. La sesión anterior no pudo lanzar `medir-riesgos` (HTTP 403); el usuario lo ejecutó. [Corrida 49830269153](https://github.com/sevencallturtle-ops/Irregularidad_contratos/actions/runs/49830269153), `workflow_dispatch`, éxito, sincronización omitida.
+- **Resultado y decisión.** Con caché caliente, la consulta acotada tardó 0,231–0,239 ms frente a 0,311 ms de la anterior y usó 39 accesos a bloques frente a 273. La primera muestra de la anterior fue la lectura en frío (23 bloques leídos). Se conserva la consulta acotada y no se cambió código. [Tabla y límites](docs/DATABASE.md#comparación-de-señales-repetidas)
+- **Estado.** El paso pendiente de `medir-riesgos` queda **cerrado**.
+- **Siguiente paso.** Sigue pendiente confirmar las cuotas facturables de Neon para decidir la primera carga de Atlántico (ver PLAN.md, tarea 10.2).
