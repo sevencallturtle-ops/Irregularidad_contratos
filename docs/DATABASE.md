@@ -335,3 +335,17 @@ La corrida del 16 de diciembre de 2026 sobre `0c6d0df` midió estas cuatro muest
 | Anterior, segunda | 0,311 | 273 | 0 | 0 |
 
 La primera muestra de la variante anterior fue la única lectura en frío (23 bloques leídos), así que su tiempo no es comparable. Entre las muestras con caché caliente, la variante acotada tardó entre 0,231 y 0,239 ms frente a 0,311 ms y usó 39 accesos a bloques frente a 273 (unas 7 veces menos). Se conserva la consulta acotada del PR #203 y no se requiere cambio de código. Con una sola muestra caliente de la variante anterior y diferencias de décimas de milisegundo, la ventaja de tiempo es indicativa; la de bloques es clara. Las métricas corresponden a la ejecución de PostgreSQL, sin red ni renderizado.
+
+### Evaluación regional aislada para el 19–25 de enero de 2026
+
+El 1 de enero de 2027 se consultó públicamente SECOP II `jbjy-vk9h` con el filtro `fecha_de_firma >= 2026-01-19T00:00:00` y `< 2026-01-26T00:00:00` (fin excluido). El agregado nacional se ordenó por filas descendentes. Bogotá (41.137), Antioquia (13.843), Valle del Cauca (12.795), Cundinamarca (8.590), Santander (6.946), Norte de Santander (5.623), Atlántico (5.583) y Tolima (5.202) superaron el tope operativo inicial de 5.000. Los tres departamentos nombrados con mayor volumen bajo el tope fueron Bolívar, Risaralda y Boyacá; «No Definido» no se trata como departamento.
+
+| Departamento | Filas de origen | Filas por día (19–25 ene) | IDs únicos | IDs repetidos / filas duplicadas | PGlite antes → después (bytes) | Delta de contratos e índices |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| Bolívar | 4.833 | 748, 562, 420, 768, 1.388, 740, 207 | 4.833 | 0 / 0 | 7.955.387 → 12.190.651 | 4.235.264 |
+| Risaralda | 4.398 | 615, 754, 424, 686, 793, 737, 389 | 4.398 | 0 / 0 | 7.955.387 → 11.617.211 | 3.661.824 |
+| Boyacá | 4.292 | 610, 792, 471, 862, 964, 502, 91 | 4.292 | 0 / 0 | 7.955.387 → 11.469.755 | 3.514.368 |
+
+En cada departamento las filas de origen coincidieron con IDs únicos y filas cargadas; no se encontraron IDs repetidos ni filas duplicadas. Cada resultado de tamaño proviene de una instancia PGlite en memoria independiente con línea base de 7.955.387 bytes. `pg_database_size` y la relación `secop_ii_contracts` aumentaron en el delta indicado. Las corridas incluyeron contratos e índices con `processId` nulo y excluyeron procesos, modificaciones, ejecución y checkpoint. Los deltas no son acumulativos; son bytes lógicos locales, no almacenamiento facturable de Neon ni garantía del tamaño de producción.
+
+Las lecturas fueron públicas y sin credenciales; no se observó throttling. No se usó `.env` ni `--apply`, no hubo conexión o escritura en Neon u otro sistema, no se avanzó cursor o checkpoint y no se ejecutaron Actions o despliegues. El siguiente grupo de departamentos nombrados bajo 5.000 filas para esta ventana es Meta (4.079), Casanare (3.047) y Cauca (3.014), pendiente de la misma verificación. Antes de decidir una carga, falta contrastar el consumo facturable de Neon y las relaciones complementarias.
