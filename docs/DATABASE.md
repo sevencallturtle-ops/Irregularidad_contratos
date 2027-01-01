@@ -198,7 +198,7 @@ El 1 de enero de 2027, una consulta pública al dataset SECOP II `jbjy-vk9h` ver
 
 La consulta de IDs devolvió 1.846 filas, 1.846 IDs únicos y cero IDs repetidos o filas duplicadas. La medición local cargó y reconcilió los 1.846 contratos en una base PGlite independiente en memoria: `pg_database_size` pasó de 7.955.387 a 9.593.787 bytes, un delta de 1.638.400 bytes. La relación de contratos y sus índices tuvo el mismo delta. `processId` quedó nulo; se excluyen procesos, modificaciones, ejecución y checkpoint. Es tamaño lógico local, no almacenamiento facturable de Neon ni garantía del tamaño de producción.
 
-Las solicitudes fueron públicas y sin credenciales; no se observó throttling. No se usó `.env` ni `--apply`, no se conectó a Neon ni a otro sistema y no se escribieron datos externos. No se avanzó cursor ni checkpoint. Huila queda evaluado para esta ventana; el agregado público posterior identifica a Cesar (1.191 filas) como próximo candidato, pendiente de validación detallada.
+Las solicitudes fueron públicas y sin credenciales; no se observó throttling. No se usó `.env` ni `--apply`, no se conectó a Neon ni a otro sistema y no se escribieron datos externos. No se avanzó cursor ni checkpoint. Huila queda evaluado para esta ventana; las siguientes evaluaciones del periodo se documentan a continuación.
 
 ### Evaluaciones aisladas de Cauca, Casanare y Nariño
 
@@ -212,7 +212,32 @@ El 1 de enero de 2027 se consultó públicamente SECOP II `jbjy-vk9h` para las s
 
 Cada corrida se ejecutó en una base PGlite independiente en memoria y reconcilió todas las filas e IDs. Los deltas no son acumulativos. Solo incluyen contratos e índices, con `processId` nulo; excluyen procesos, modificaciones, ejecución y checkpoint. Son bytes lógicos locales, no almacenamiento facturable de Neon ni garantía del tamaño de producción.
 
-Las lecturas fueron públicas y sin credenciales. No se usó `.env` ni `--apply`, no hubo conexión o escritura externa ni se avanzó cursor o checkpoint; no se observó throttling ni se ejecutaron Actions o despliegues. El agregado más reciente identifica a Cesar (1.191 filas) como siguiente departamento bajo el límite; sus filas diarias, IDs y almacenamiento siguen pendientes de validación.
+Las lecturas fueron públicas y sin credenciales. No se usó `.env` ni `--apply`, no hubo conexión o escritura externa ni se avanzó cursor o checkpoint; no se observó throttling ni se ejecutaron Actions o despliegues. Cesar se validó después, junto con los demás departamentos pendientes de esta ventana; véase el detalle siguiente.
+
+### Evaluaciones aisladas de Cesar, Córdoba, San Andrés y otros 11 territorios
+
+El 1 de enero de 2027 se consultó públicamente el dataset SECOP II `jbjy-vk9h` para las sedes exactas. El filtro de firma fue `fecha_de_firma >= 2026-01-12T00:00:00` y `< 2026-01-19T00:00:00` (fin excluido). Los conteos diarios de la tabla corresponden al 12–18 de enero en ese orden; los días sin fila agrupada se indican como cero.
+
+| Departamento | Filas de origen | Filas por día (12–18 ene) | IDs únicos | IDs repetidos / filas duplicadas | PGlite antes → después (bytes) | Delta de contratos e índices |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| Cesar | 1.191 | 19, 192, 171, 207, 305, 269, 28 | 1.191 | 0 / 0 | 7.955.387 → 8.971.195 | 1.015.808 |
+| Córdoba | 773 | 92, 155, 144, 141, 147, 70, 24 | 773 | 0 / 0 | 7.955.387 → 8.643.515 | 688.128 |
+| San Andrés, Providencia y Santa Catalina | 653 | 70, 89, 101, 168, 150, 75, 0 | 653 | 0 / 0 | 7.955.387 → 8.643.515 | 688.128 |
+| Putumayo | 599 | 42, 86, 79, 81, 119, 128, 64 | 599 | 0 / 0 | 7.955.387 → 8.528.827 | 573.440 |
+| Amazonas | 465 | 1, 42, 45, 111, 139, 98, 29 | 465 | 0 / 0 | 7.955.387 → 8.381.371 | 425.984 |
+| Caquetá | 463 | 74, 38, 89, 95, 99, 65, 3 | 463 | 0 / 0 | 7.955.387 → 8.422.331 | 466.944 |
+| La Guajira | 352 | 4, 16, 48, 95, 57, 102, 30 | 352 | 0 / 0 | 7.955.387 → 8.332.219 | 376.832 |
+| Sucre | 309 | 17, 37, 35, 48, 59, 40, 73 | 309 | 0 / 0 | 7.955.387 → 8.283.067 | 327.680 |
+| Chocó | 285 | 23, 49, 28, 78, 77, 23, 7 | 285 | 0 / 0 | 7.955.387 → 8.242.107 | 286.720 |
+| Arauca | 236 | 6, 26, 39, 84, 61, 17, 3 | 236 | 0 / 0 | 7.955.387 → 8.192.955 | 237.568 |
+| Vichada | 153 | 21, 26, 27, 46, 32, 0, 1 | 153 | 0 / 0 | 7.955.387 → 8.119.227 | 163.840 |
+| Guaviare | 106 | 33, 0, 0, 2, 38, 4, 29 | 106 | 0 / 0 | 7.955.387 → 8.094.651 | 139.264 |
+| Vaupés | 42 | 0, 0, 18, 7, 12, 5, 0 | 42 | 0 / 0 | 7.955.387 → 8.045.499 | 90.112 |
+| Guainía | 41 | 0, 1, 5, 4, 20, 10, 1 | 41 | 0 / 0 | 7.955.387 → 8.045.499 | 90.112 |
+
+Para cada territorio, las filas de origen coincidieron con los IDs únicos: cero IDs repetidos y cero filas duplicadas. Cada tamaño corresponde a una corrida PGlite independiente en memoria que cargó y reconcilió todos sus contratos; `pg_database_size` y la relación `secop_ii_contracts` aumentaron en el mismo delta indicado. Las corridas solo incluyen contratos e índices, con `processId` nulo; excluyen procesos, modificaciones, ejecución y checkpoint. No se deben sumar como medición acumulada. Son bytes lógicos locales, no almacenamiento facturable de Neon ni garantía del tamaño de producción.
+
+Las lecturas fueron públicas y sin credenciales; no se observó throttling. No se usó `.env` ni `--apply`, no hubo conexión o escritura a Neon u otro sistema, ni avance de cursores o checkpoints. No se ejecutaron Actions o despliegues. La consulta agrupada final ya no muestra departamentos nombrados pendientes con menos de 5.000 filas en esta ventana. El bucket «No Definido» no se considera un departamento. Para continuar, seleccionar otro periodo o alcance de análisis y contrastar almacenamiento y cómputo facturables de Neon, además de las relaciones complementarias, antes de decidir una carga.
 
 ### Medición aislada de Tolima
 
