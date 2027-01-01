@@ -349,3 +349,17 @@ El 1 de enero de 2027 se consultó públicamente SECOP II `jbjy-vk9h` con el fil
 En cada departamento las filas de origen coincidieron con IDs únicos y filas cargadas; no se encontraron IDs repetidos ni filas duplicadas. Cada resultado de tamaño proviene de una instancia PGlite en memoria independiente con línea base de 7.955.387 bytes. `pg_database_size` y la relación `secop_ii_contracts` aumentaron en el delta indicado. Las corridas incluyeron contratos e índices con `processId` nulo y excluyeron procesos, modificaciones, ejecución y checkpoint. Los deltas no son acumulativos; son bytes lógicos locales, no almacenamiento facturable de Neon ni garantía del tamaño de producción.
 
 Las lecturas fueron públicas y sin credenciales; no se observó throttling. No se usó `.env` ni `--apply`, no hubo conexión o escritura en Neon u otro sistema, no se avanzó cursor o checkpoint y no se ejecutaron Actions o despliegues. El siguiente grupo de departamentos nombrados bajo 5.000 filas para esta ventana es Meta (4.079), Casanare (3.047) y Cauca (3.014), pendiente de la misma verificación. Antes de decidir una carga, falta contrastar el consumo facturable de Neon y las relaciones complementarias.
+
+### Evaluación regional aislada para el 26 de enero al 1 de febrero de 2026
+
+El 1 de enero de 2027 se consultó públicamente SECOP II `jbjy-vk9h` con el filtro `fecha_de_firma >= 2026-01-26T00:00:00` y `< 2026-02-02T00:00:00` (fin excluido). El agregado nacional se ordenó por filas descendentes. Superaron el tope inicial de 5.000: Distrito Capital de Bogotá (48.095), Antioquia (19.134), Valle del Cauca (11.577), Cundinamarca (9.698), Santander (9.068), Bolívar (7.422), Atlántico (6.198) y Boyacá (5.418). Los tres departamentos nombrados con mayor volumen bajo el tope fueron Tolima, Norte de Santander y Risaralda; «No Definido» se excluyó como categoría no territorial.
+
+| Departamento | Filas de origen | Filas por día (26 ene–1 feb) | IDs únicos | IDs repetidos / filas duplicadas | PGlite antes → después (bytes) | Delta de contratos e índices |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| Tolima | 3.991 | 771, 784, 698, 741, 860, 129, 8 | 3.991 | 0 / 0 | 7.955.387 → 11.412.411 | 3.457.024 |
+| Norte de Santander | 3.879 | 898, 624, 625, 949, 771, 11, 1 | 3.879 | 0 / 0 | 7.955.387 → 11.404.219 | 3.448.832 |
+| Risaralda | 3.447 | 485, 643, 780, 744, 792, 2, 1 | 3.447 | 0 / 0 | 7.955.387 → 10.838.971 | 2.883.584 |
+
+Para cada departamento coincidieron filas de origen, IDs únicos y filas cargadas; no se encontraron IDs repetidos ni filas duplicadas. Cada medición fue una instancia PGlite independiente en memoria con línea base de 7.955.387 bytes; el delta de `pg_database_size` coincide con el de la relación `secop_ii_contracts`. Solo incluyó contratos e índices, con `processId` nulo; excluyó procesos, modificaciones, ejecución y checkpoint. Son bytes lógicos locales, no almacenamiento facturable de Neon ni garantía de tamaño en producción; los deltas no se suman como si fueran una corrida acumulada.
+
+Las lecturas fueron públicas y sin credenciales; no se observó throttling. No se usó `.env` ni `--apply`, no se conectó o escribió en Neon u otro sistema, no se avanzaron cursores o checkpoints y no se ejecutaron Actions o despliegues. Los siguientes departamentos nombrados bajo el tope para esta ventana son Cauca (3.429), Meta (3.208) y Huila (3.040), pendientes de validación. La comparación del consumo facturable de Neon y de las relaciones complementarias sigue pendiente antes de decidir cualquier carga.
