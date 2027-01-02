@@ -375,3 +375,17 @@ Por tanto, no hay agregado, departamento elegido ni cifras verificadas para esta
 Después de confirmar la fusión del PR #221, se actualizó `origin/main` y se trabajó en la rama nueva `secop-feb09-16-dns-retry`, basada en `b1fd3b3d82123d3ab12b55d2e72f031df70e1782`; la rama anterior se dejó intacta. Se hizo una sola consulta GET pública a `https://www.datos.gov.co/resource/jbjy-vk9h.json`, con `$select=departamento,count(*) as registros`, `$group=departamento`, `$order=registros desc,departamento`, `$limit=200` y `fecha_de_firma >= 2026-02-09T00:00:00 AND fecha_de_firma < 2026-02-16T00:00:00`. Falló antes de HTTP con `curl: (6) Could not resolve host: www.datos.gov.co`.
 
 No se recibió una respuesta del dataset, por lo que siguen sin conocerse el agregado, los departamentos candidatos, el detalle diario, la unicidad de IDs o los deltas PGlite. El siguiente paso concreto es restablecer la resolución DNS al host oficial y repetir primero exactamente la consulta agrupada; solo con una respuesta que confirme `jbjy-vk9h` y el intervalo solicitado se debe continuar con las validaciones por departamento y los ensayos aislados en memoria. No se usaron credenciales, `.env`, escrituras en Neon, `--apply`, cursores/checkpoints, Actions o despliegues.
+
+### Diagnóstico de conectividad del 2 de enero de 2027
+
+Se repitió la lectura pública del endpoint canónico `https://www.datos.gov.co/resource/jbjy-vk9h.json` con agrupación por `departamento` y el filtro `fecha_de_firma >= 2026-02-09T00:00:00 AND fecha_de_firma < 2026-02-16T00:00:00`. `curl` terminó antes de HTTP con `Could not resolve host`; no hubo cuerpo ni cabeceras del origen. Por ello no se puede afirmar que la respuesta confirme el conjunto, el filtro o ningún conteo.
+
+La comprobación separó las capas de red:
+
+- No se encontraron variables de entorno de proxy.
+- El resolver configurado en `/etc/resolv.conf` (`168.63.129.16`) respondió `REFUSED` a consultas DNS A para `example.com`, `www.datos.gov.co` y `cloudflare-dns.com`; la conexión DNS por TCP fue rechazada. El rechazo abarca el dominio de control, no solo el host Socrata.
+- El intento de DoH público a Cloudflare fijando `cloudflare-dns.com` a `1.1.1.1`, y la prueba HTTPS de control a `example.com` fijada a `93.184.216.34`, expiraron al conectar por TCP 443. También expiró la solicitud HTTP de control a `example.com` fijada a esa IP por TCP 80. Se mantuvo la verificación TLS; no se recibió una respuesta HTTP de DoH.
+
+La evidencia apunta a una política o ruta de red de este entorno que rechaza las consultas del resolver y no permite esas conexiones HTTPS salientes; no demuestra una caída de Socrata ni una limitación de token. El cambio mínimo es que la red de ejecución permita resolver el host oficial y salir por TCP 443, o proporcione el proxy aprobado y sus variables de configuración. No cambiar el DNS del sistema ni relajar TLS. La documentación del proyecto identifica el portal ciudadano de SECOP II como vía oficial de consulta manual, pero no se verificó allí ni se documenta en este repositorio un endpoint alternativo de descarga automatizada equivalente. No usar un mirror no verificable para sustituir la fuente.
+
+No se recibieron datos, así que no hay agregado, departamentos elegibles, conteos diarios, conciliación de IDs ni medición PGlite para esta ventana. Quedan pendientes hasta que el acceso al endpoint oficial sea verificable; no se reutilizan cifras de ventanas anteriores.
