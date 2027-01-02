@@ -389,3 +389,19 @@ La comprobación separó las capas de red:
 La evidencia apunta a una política o ruta de red de este entorno que rechaza las consultas del resolver y no permite esas conexiones HTTPS salientes; no demuestra una caída de Socrata ni una limitación de token. El cambio mínimo es que la red de ejecución permita resolver el host oficial y salir por TCP 443, o proporcione el proxy aprobado y sus variables de configuración. No cambiar el DNS del sistema ni relajar TLS. La documentación del proyecto identifica el portal ciudadano de SECOP II como vía oficial de consulta manual, pero no se verificó allí ni se documenta en este repositorio un endpoint alternativo de descarga automatizada equivalente. No usar un mirror no verificable para sustituir la fuente.
 
 No se recibieron datos, así que no hay agregado, departamentos elegibles, conteos diarios, conciliación de IDs ni medición PGlite para esta ventana. Quedan pendientes hasta que el acceso al endpoint oficial sea verificable; no se reutilizan cifras de ventanas anteriores.
+
+### Evaluación regional aislada para el 9 al 15 de febrero de 2026
+
+El 2 de enero de 2027 se consultó públicamente el dataset SECOP II `jbjy-vk9h` para `fecha_de_firma >= 2026-02-09T00:00:00` y `< 2026-02-16T00:00:00` (fin excluido). El agregado por departamento identificó a Bogotá D.C. («Distrito Capital de Bogotá» en el origen), Magdalena y Antioquia para validación. La consulta oficial respondió mediante la herramienta web disponible en esta conversación; esto verifica esa respuesta, no que el DNS o la conectividad se hayan restablecido para todos los workspaces.
+
+| Departamento | Filas de origen | Filas por día (9–15 feb) | IDs únicos | IDs repetidos / filas duplicadas | Filas cargadas | PGlite antes → después (bytes) | Delta de contratos e índices |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| Bogotá D.C. | 656 | 179, 117, 97, 92, 171, 0, 0 | 656 | 0 / 0 | 656 | 7.955.387 → 8.618.939 | 663.552 |
+| Magdalena | 446 | 172, 67, 34, 67, 69, 37, 0 | 446 | 0 / 0 | 446 | 7.955.387 → 8.364.987 | 409.600 |
+| Antioquia | 407 | 66, 69, 53, 60, 152, 5, 2 | 407 | 0 / 0 | 407 | 7.955.387 → 8.389.563 | 434.176 |
+
+En cada departamento coincidieron las filas de origen, los IDs únicos y las filas cargadas; no se encontraron IDs repetidos ni filas duplicadas. Cada medición se ejecutó en una instancia PGlite independiente en memoria, con línea base de 7.955.387 bytes. El delta de `pg_database_size` coincide con el de `secop_ii_contracts` y sus índices. Las pruebas cargaron únicamente contratos con `processId` nulo; excluyeron procesos, modificaciones, ejecución y checkpoint. Son medidas lógicas locales, no almacenamiento facturable de Neon ni garantía del tamaño en producción, y los deltas no son acumulativos.
+
+El agregado fresco identifica Cundinamarca (344), Santander (206) y Meta (189) como siguientes candidatos, todavía pendientes de validación; esos conteos agrupados no son mediciones individuales de IDs o almacenamiento. La siguiente ronda depende de la capacidad de ejecución y acceso al origen del entorno de la próxima sesión.
+
+Las lecturas fueron públicas. No se usaron credenciales ni `.env`; no se conectó a Neon, no se utilizó `--apply`, no se avanzaron cursores o checkpoints, no se ejecutaron Actions o despliegues y no hubo escrituras externas.
